@@ -1,23 +1,3 @@
-/*
- * Copyright (C) 2015 Domoticz - Mark Heinis
- *
- *  Licensed to the Apache Software Foundation (ASF) under one
- *  or more contributor license agreements.  See the NOTICE file
- *  distributed with this work for additional information
- *  regarding copyright ownership.  The ASF licenses this file
- *  to you under the Apache License, Version 2.0 (the
- *  "License"); you may not use this file except in compliance
- *  with the License.  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied.  See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
- */
 
 package nl.hnogames.domoticz;
 
@@ -26,6 +6,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.wifi.ScanResult;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -43,7 +24,6 @@ import com.fastaccess.permission.base.PermissionHelper;
 import com.ftinc.scoop.Scoop;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.switchmaterial.SwitchMaterial;
-import com.isupatches.wisefy.WiseFy;
 import com.nhaarman.listviewanimations.appearance.simple.SwingBottomInAnimationAdapter;
 
 import java.util.ArrayList;
@@ -70,7 +50,7 @@ public class WifiSettingsActivity extends AppCompatPermissionsActivity implement
     private SharedPrefUtil mSharedPrefs;
     private CoordinatorLayout coordinatorLayout;
     private ArrayList<WifiInfo> WifiList;
-    private WiseFy wisefy;
+    private WifiManager wifiManager;
     private PermissionHelper permissionHelper;
     private WifiAdapter adapter;
     private Toolbar toolbar;
@@ -97,7 +77,7 @@ public class WifiSettingsActivity extends AppCompatPermissionsActivity implement
 
         WifiList = mSharedPrefs.getWifiList();
         adapter = new WifiAdapter(this, WifiList, this);
-        wisefy = new WiseFy.Brains(this).getSmarts();
+        wifiManager = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
 
         notificationSwitch = findViewById(R.id.switch_notifications_button);
         notificationSwitch.setChecked(mSharedPrefs.isWifiNotificationsEnabled());
@@ -105,11 +85,8 @@ public class WifiSettingsActivity extends AppCompatPermissionsActivity implement
 
         createListView();
 
-        try {
-            if (!wisefy.isWifiEnabled()) {
-                UsefulBits.showSnackbar(WifiSettingsActivity.this, coordinatorLayout, R.string.wifi_turned_off, Snackbar.LENGTH_SHORT);
-            }
-        } catch (Exception ignored) {
+        if (wifiManager != null && !wifiManager.isWifiEnabled()) {
+            UsefulBits.showSnackbar(WifiSettingsActivity.this, coordinatorLayout, R.string.wifi_turned_off, Snackbar.LENGTH_SHORT);
         }
     }
 
@@ -117,14 +94,27 @@ public class WifiSettingsActivity extends AppCompatPermissionsActivity implement
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
             permissionHelper.request(PermissionsUtil.INITIAL_LOCATION_PERMS);
         else {
-            try {
-                List<ScanResult> nearbyAccessPoints = wisefy.getNearbyAccessPoints(true);
-                if (nearbyAccessPoints == null)
-                    return;
+            if (wifiManager == null) {
+                return;
+            }
+            if (!wifiManager.isWifiEnabled()) {
+                UsefulBits.showSnackbar(WifiSettingsActivity.this, coordinatorLayout, R.string.wifi_turned_off, Snackbar.LENGTH_SHORT);
+                return;
+            }
+            List<ScanResult> nearbyAccessPoints = wifiManager.getScanResults();
+            if (nearbyAccessPoints == null)
+                return;
 
                 final List<String> wifiDevices = new ArrayList<>();
-                for (ScanResult result : nearbyAccessPoints)
+                for (ScanResult result : nearbyAccessPoints) {
+                    if (result == null || result.SSID == null || result.SSID.isEmpty()) {
+                        continue;
+                    }
                     wifiDevices.add(result.SSID);
+                }
+                if (wifiDevices.isEmpty()) {
+                    return;
+                }
 
                 CharSequence[] items = wifiDevices.toArray(new CharSequence[wifiDevices.size()]);
                 new AlertDialog.Builder(this)
@@ -154,8 +144,6 @@ public class WifiSettingsActivity extends AppCompatPermissionsActivity implement
                             }
                         })
                         .show();
-            } catch (Exception ignored) {
-            }
         }
     }
 
@@ -347,21 +335,21 @@ public class WifiSettingsActivity extends AppCompatPermissionsActivity implement
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                finish();
-                return true;
-            case R.id.action_bluetooth_show:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    if (PermissionsUtil.canAccessLocation(this)) {
-                        showWifiList();
-                    } else {
-                        permissionHelper.request(PermissionsUtil.INITIAL_LOCATION_PERMS);
-                    }
-                } else {
+        int itemId = item.getItemId();
+        if (itemId == android.R.id.home) {
+            finish();
+            return true;
+        } else if (itemId == R.id.action_bluetooth_show) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (PermissionsUtil.canAccessLocation(this)) {
                     showWifiList();
+                } else {
+                    permissionHelper.request(PermissionsUtil.INITIAL_LOCATION_PERMS);
                 }
-                return true;
+            } else {
+                showWifiList();
+            }
+            return true;
         }
 
         return super.onOptionsItemSelected(item);

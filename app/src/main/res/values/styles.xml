@@ -1,23 +1,4 @@
-<!--
-  ~ Copyright (C) 2015 Domoticz - Mark Heinis
-  ~
-  ~  Licensed to the Apache Software Foundation (ASF) under one
-  ~  or more contributor license agreements.  See the NOTICE file
-  ~  distributed with this work for additional information
-  ~  regarding copyright ownership.  The ASF licenses this file
-  ~  to you under the Apache License, Version 2.0 (the
-  ~  "License"); you may not use this file except in compliance
-  ~  with the License.  You may obtain a copy of the License atWelcomeViewActivity
-  ~
-  ~  http://www.apache.org/licenses/LICENSE-2.0
-  ~
-  ~  Unless required by applicable law or agreed to in writing,
-  ~  software distributed under the License is distributed on an
-  ~  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-  ~  KIND, either express or implied.  See the License for the
-  ~  specific language governing permissions and limitations
-  ~  under the License.
-  -->
+
 <resources>
 
     <style name="AppThemeIntro" parent="Theme.MaterialComponents.Light.NoActionBar.Bridge">
@@ -535,6 +516,13 @@
     </style>
 
     <style name="DialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog" />
+
+    <!-- Custom filter chip that uses the app's colorAccent for the checked indicator and stroke -->
+    <style name="AppTheme.FilterChip" parent="Widget.MaterialComponents.Chip.Filter">
+        <item name="checkedIconTint">?attr/colorAccent</item>
+        <item name="chipStrokeColor">?attr/colorAccent</item>
+        <item name="chipStrokeWidth">1dp</item>
+    </style>
 
     <!-- Snackbar styles -->
     <style name="snackbarStyle" parent="@style/Widget.MaterialComponents.Snackbar">

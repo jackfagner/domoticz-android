@@ -1,23 +1,3 @@
-/*
- * Copyright (C) 2015 Domoticz - Mark Heinis
- *
- *  Licensed to the Apache Software Foundation (ASF) under one
- *  or more contributor license agreements.  See the NOTICE file
- *  distributed with this work for additional information
- *  regarding copyright ownership.  The ASF licenses this file
- *  to you under the Apache License, Version 2.0 (the
- *  "License"); you may not use this file except in compliance
- *  with the License.  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied.  See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
- */
 
 package nl.hnogames.domoticz.adapters;
 
@@ -58,7 +38,6 @@ import java.util.List;
 
 import az.plainpie.PieView;
 import az.plainpie.animation.PieAngleAnimation;
-import github.nisrulz.recyclerviewhelper.RVHViewHolder;
 import nl.hnogames.domoticz.MainActivity;
 import nl.hnogames.domoticz.R;
 import nl.hnogames.domoticz.ads.NativeTemplateStyle;
@@ -97,6 +76,7 @@ public class WeatherAdapter extends RecyclerView.Adapter<WeatherAdapter.DataObje
                           ArrayList<WeatherInfo> data,
                           WeatherClickListener listener) {
         super();
+        setHasStableIds(true);
         this.context = context;
         domoticz = mDomoticz;
         mSharedPrefs = new SharedPrefUtil(context);
@@ -327,36 +307,11 @@ public class WeatherAdapter extends RecyclerView.Adapter<WeatherAdapter.DataObje
                 if (!UsefulBits.isEmpty(mWeatherInfo.getHumidityStatus()))
                     holder.data.append(", " + context.getString(R.string.humidity) + ": " + mWeatherInfo.getHumidityStatus());
 
-                holder.dayButton.setId(mWeatherInfo.getIdx());
-                holder.dayButton.setOnClickListener(v -> {
+                holder.graphButton.setId(mWeatherInfo.getIdx());
+                holder.graphButton.setOnClickListener(v -> {
                     for (WeatherInfo t : filteredData) {
                         if (t.getIdx() == v.getId())
                             listener.onLogClick(t, DomoticzValues.Graph.Range.DAY);
-                    }
-                });
-
-                holder.monthButton.setId(mWeatherInfo.getIdx());
-                holder.monthButton.setOnClickListener(v -> {
-                    for (WeatherInfo t : filteredData) {
-                        if (t.getIdx() == v.getId())
-                            listener.onLogClick(t, DomoticzValues.Graph.Range.MONTH);
-                    }
-                });
-
-                holder.yearButton.setId(mWeatherInfo.getIdx());
-                holder.yearButton.setOnClickListener(v -> {
-                    for (WeatherInfo t : filteredData) {
-                        if (t.getIdx() == v.getId())
-                            listener.onLogClick(t, DomoticzValues.Graph.Range.YEAR);
-                    }
-                });
-
-                holder.weekButton.setVisibility(View.GONE);
-                holder.weekButton.setId(mWeatherInfo.getIdx());
-                holder.weekButton.setOnClickListener(v -> {
-                    for (WeatherInfo t : filteredData) {
-                        if (t.getIdx() == v.getId())
-                            listener.onLogClick(t, DomoticzValues.Graph.Range.WEEK);
                     }
                 });
 
@@ -385,7 +340,15 @@ public class WeatherAdapter extends RecyclerView.Adapter<WeatherAdapter.DataObje
 
     @Override
     public int getItemCount() {
-        return filteredData.size();
+        return filteredData != null ? filteredData.size() : 0;
+    }
+
+    @Override
+    public long getItemId(int position) {
+        if (filteredData != null && position < filteredData.size()) {
+            return filteredData.get(position).getIdx();
+        }
+        return RecyclerView.NO_ID;
     }
 
     private void handleLikeButtonClick(int idx, boolean checked) {
@@ -423,16 +386,13 @@ public class WeatherAdapter extends RecyclerView.Adapter<WeatherAdapter.DataObje
         mCustomSorting = ids;
     }
 
-    public static class DataObjectHolder extends RecyclerView.ViewHolder implements RVHViewHolder {
+    public static class DataObjectHolder extends RecyclerView.ViewHolder {
         TextView name;
         TextView data;
         TextView hardware;
         ImageView iconRow;
         Boolean isProtected;
-        Chip dayButton;
-        Chip monthButton;
-        Chip yearButton;
-        Chip weekButton;
+        Chip graphButton;
         LikeButton likeButton;
         LinearLayout extraPanel;
         PieView pieView;
@@ -447,10 +407,7 @@ public class WeatherAdapter extends RecyclerView.Adapter<WeatherAdapter.DataObje
             pieView = itemView.findViewById(R.id.pieView);
             infoIcon = itemView.findViewById(R.id.widget_info_icon);
             pieView.setVisibility(View.GONE);
-            dayButton = itemView.findViewById(R.id.day_button);
-            monthButton = itemView.findViewById(R.id.month_button);
-            yearButton = itemView.findViewById(R.id.year_button);
-            weekButton = itemView.findViewById(R.id.week_button);
+            graphButton = itemView.findViewById(R.id.graph_button);
             likeButton = itemView.findViewById(R.id.fav_button);
             name = itemView.findViewById(R.id.weather_name);
             iconRow = itemView.findViewById(R.id.rowIcon);
@@ -459,16 +416,6 @@ public class WeatherAdapter extends RecyclerView.Adapter<WeatherAdapter.DataObje
             extraPanel = itemView.findViewById(R.id.extra_panel);
             if (extraPanel != null)
                 extraPanel.setVisibility(View.GONE);
-        }
-
-        @Override
-        public void onItemSelected(int actionstate) {
-            System.out.println("Item is selected");
-        }
-
-        @Override
-        public void onItemClear() {
-            System.out.println("Item is unselected");
         }
     }
 

@@ -1,23 +1,3 @@
-/*
- * Copyright (C) 2015 Domoticz - Mark Heinis
- *
- *  Licensed to the Apache Software Foundation (ASF) under one
- *  or more contributor license agreements.  See the NOTICE file
- *  distributed with this work for additional information
- *  regarding copyright ownership.  The ASF licenses this file
- *  to you under the Apache License, Version 2.0 (the
- *  "License"); you may not use this file except in compliance
- *  with the License.  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied.  See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
- */
 
 package nl.hnogames.domoticz.fragments;
 
@@ -36,6 +16,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.common.reflect.TypeToken;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 import nl.hnogames.domoticz.GraphActivity;
 import nl.hnogames.domoticz.MainActivity;
@@ -82,8 +63,7 @@ public class Temperature extends DomoticzRecyclerFragment implements DomoticzFra
 
     @Override
     public void refreshFragment() {
-        if (mSwipeRefreshLayout != null)
-            mSwipeRefreshLayout.setRefreshing(true);
+        startSwipeRefreshing();
         processTemperature();
     }
 
@@ -174,8 +154,7 @@ public class Temperature extends DomoticzRecyclerFragment implements DomoticzFra
 
     private void processTemperature() {
         try {
-            if (mSwipeRefreshLayout != null)
-                mSwipeRefreshLayout.setRefreshing(true);
+            startSwipeRefreshing();
 
             GetTemperatures();
         } catch (Exception ex) {
@@ -290,6 +269,7 @@ public class Temperature extends DomoticzRecyclerFragment implements DomoticzFra
         intent.putExtra("IDX", temp.getIdx());
         intent.putExtra("RANGE", range);
         intent.putExtra("TYPE", "temp");
+        intent.putExtra("TITLE", temp.getName().toUpperCase(Locale.getDefault()));
         intent.putExtra("STEPS", 3);
         startActivity(intent);
     }
@@ -381,11 +361,18 @@ public class Temperature extends DomoticzRecyclerFragment implements DomoticzFra
     @Override
 
     public boolean onItemLongClicked(int idx) {
-        showInfoDialog(getTemperature(idx));
+        TemperatureInfo temperatureInfo = getTemperature(idx);
+        if (temperatureInfo != null) {
+            showInfoDialog(temperatureInfo);
+        }
         return true;
     }
 
     private TemperatureInfo getTemperature(int idx) {
+        if (mTempInfos == null || mTempInfos.isEmpty()) {
+            return null;
+        }
+
         TemperatureInfo clickedTemp = null;
         for (TemperatureInfo mTempInfo : mTempInfos) {
             if (mTempInfo.getIdx() == idx) {
@@ -399,6 +386,7 @@ public class Temperature extends DomoticzRecyclerFragment implements DomoticzFra
         SerializableManager.readSerializedObject(mContext, "Temperatures", new TypeToken<ArrayList<TemperatureInfo>>() {
         }.getType(), (SerializableManager.JsonCacheCallback<ArrayList<TemperatureInfo>>) mTemperatureInfos -> {
             if (mTemperatureInfos != null) {
+                mTempInfos = mTemperatureInfos;
                 createListView(mTemperatureInfos);
             }
 

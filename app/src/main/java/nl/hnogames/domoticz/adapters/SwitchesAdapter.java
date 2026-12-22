@@ -1,23 +1,3 @@
-/*
- * Copyright (C) 2015 Domoticz - Mark Heinis
- *
- *  Licensed to the Apache Software Foundation (ASF) under one
- *  or more contributor license agreements.  See the NOTICE file
- *  distributed with this work for additional information
- *  regarding copyright ownership.  The ASF licenses this file
- *  to you under the Apache License, Version 2.0 (the
- *  "License"); you may not use this file except in compliance
- *  with the License.  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied.  See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
- */
 
 package nl.hnogames.domoticz.adapters;
 
@@ -114,6 +94,7 @@ public class SwitchesAdapter extends RecyclerView.Adapter<SwitchesAdapter.DataOb
                            ArrayList<DevicesInfo> data,
                            switchesClickListener listener) {
         super();
+        setHasStableIds(true);
         this.domoticz = StaticHelper.getDomoticz(context);
 
         mSharedPrefs = new SharedPrefUtil(context);
@@ -143,6 +124,21 @@ public class SwitchesAdapter extends RecyclerView.Adapter<SwitchesAdapter.DataOb
         ArrayList<DevicesInfo> sortedData = SortData(data);
         this.data = sortedData;
         this.filteredData = sortedData;
+    }
+
+    private void configureDimmerSlider(Slider dimmer, DevicesInfo deviceInfo) {
+        int maxDimLevel = deviceInfo.getMaxDimLevel() <= 0 ? 100 : deviceInfo.getMaxDimLevel();
+        int level = deviceInfo.getLevel();
+        if (level < 0) {
+            level = 0;
+        } else if (level > maxDimLevel) {
+            level = maxDimLevel;
+        }
+
+        dimmer.setTag(deviceInfo);
+        dimmer.setValueFrom(0f);
+        dimmer.setValueTo(maxDimLevel);
+        dimmer.setValue(level);
     }
 
     private ArrayList<DevicesInfo> SortData(ArrayList<DevicesInfo> data) {
@@ -365,7 +361,9 @@ public class SwitchesAdapter extends RecyclerView.Adapter<SwitchesAdapter.DataOb
                     break;
 
                 case DomoticzValues.Device.Type.Value.BLINDS:
-                    if (DomoticzValues.canHandleStopButton(mDeviceInfo)) {
+                case DomoticzValues.Device.Type.Value.BLINDSTOP:
+                    if (DomoticzValues.canHandleStopButton(mDeviceInfo) ||
+                            (mDeviceInfo.getSwitchTypeVal() == DomoticzValues.Device.Type.Value.BLINDSTOP)) {
                         setButtons(holder, Buttons.BLINDS);
                     } else {
                         setButtons(holder, Buttons.BLINDS_NOSTOP);
@@ -1035,9 +1033,7 @@ public class SwitchesAdapter extends RecyclerView.Adapter<SwitchesAdapter.DataOb
         });
 
         if (holder.dimmer.getVisibility() == View.VISIBLE) {
-            holder.dimmer.setTag(mDeviceInfo);
-            holder.dimmer.setValueTo(mDeviceInfo.getMaxDimLevel() <= 0 ? 100 : mDeviceInfo.getMaxDimLevel());
-            holder.dimmer.setValue(mDeviceInfo.getLevel() > holder.dimmer.getValueTo() ? holder.dimmer.getValueTo() : mDeviceInfo.getLevel());
+            configureDimmerSlider(holder.dimmer, mDeviceInfo);
             holder.dimmer.setLabelFormatter(value -> (Math.round(value)) + "%");
             holder.dimmer.addOnSliderTouchListener(new Slider.OnSliderTouchListener() {
                 @Override
@@ -1088,16 +1084,20 @@ public class SwitchesAdapter extends RecyclerView.Adapter<SwitchesAdapter.DataOb
             holder.signal_level.setText(text);
         }
 
-        if (holder.switch_battery_level != null) {
-            text = context.getString(R.string.status) + ": " +
-                    mDeviceInfo.getStatus();
-            holder.switch_battery_level.setText(text);
-        }
-
         int loadLevel = !mDeviceInfo.isLevelOffHidden() ? mDeviceInfo.getLevel() / 10 : (mDeviceInfo.getLevel() - 1) / 10;
         final ArrayList<String> levelNames = mDeviceInfo.getLevelNames();
-        if (mDeviceInfo.isLevelOffHidden())
+        if (mDeviceInfo.isLevelOffHidden() && levelNames != null)
             levelNames.remove(0);
+
+        if (holder.switch_battery_level != null) {
+            // Display the custom level name instead of raw status
+            String statusText = mDeviceInfo.getStatus();
+            if (levelNames != null && levelNames.size() > loadLevel && loadLevel >= 0) {
+                statusText = levelNames.get(loadLevel);
+            }
+            text = context.getString(R.string.status) + ": " + statusText;
+            holder.switch_battery_level.setText(text);
+        }
 
         if (levelNames != null && levelNames.size() > loadLevel) {
             ArrayAdapter<String> dataAdapter = new ArrayAdapter<>(context,
@@ -1207,9 +1207,7 @@ public class SwitchesAdapter extends RecyclerView.Adapter<SwitchesAdapter.DataOb
                 holder.iconRow.setAlpha(1f);
         });
 
-        holder.dimmer.setTag(mDeviceInfo);
-        holder.dimmer.setValueTo(mDeviceInfo.getMaxDimLevel() <= 0 ? 100 : mDeviceInfo.getMaxDimLevel());
-        holder.dimmer.setValue(mDeviceInfo.getLevel() > holder.dimmer.getValueTo() ? holder.dimmer.getValueTo() : mDeviceInfo.getLevel());
+        configureDimmerSlider(holder.dimmer, mDeviceInfo);
         holder.dimmer.setLabelFormatter(value -> (Math.round(value)) + "%");
         holder.dimmer.addOnSliderTouchListener(new Slider.OnSliderTouchListener() {
             @Override
@@ -1315,9 +1313,7 @@ public class SwitchesAdapter extends RecyclerView.Adapter<SwitchesAdapter.DataOb
             });
         }
 
-        holder.dimmer.setTag(mDeviceInfo);
-        holder.dimmer.setValueTo(mDeviceInfo.getMaxDimLevel() <= 0 ? 100 : mDeviceInfo.getMaxDimLevel());
-        holder.dimmer.setValue(mDeviceInfo.getLevel() > holder.dimmer.getValueTo() ? holder.dimmer.getValueTo() : mDeviceInfo.getLevel());
+        configureDimmerSlider(holder.dimmer, mDeviceInfo);
         holder.dimmer.setLabelFormatter(value -> (Math.round(value)) + "%");
         holder.dimmer.addOnSliderTouchListener(new Slider.OnSliderTouchListener() {
             @Override
@@ -1719,7 +1715,15 @@ public class SwitchesAdapter extends RecyclerView.Adapter<SwitchesAdapter.DataOb
 
     @Override
     public int getItemCount() {
-        return filteredData.size();
+        return filteredData != null ? filteredData.size() : 0;
+    }
+
+    @Override
+    public long getItemId(int position) {
+        if (filteredData != null && position < filteredData.size()) {
+            return filteredData.get(position).getIdx();
+        }
+        return RecyclerView.NO_ID;
     }
 
     private void handleTimerButtonClick(DevicesInfo devices) {

@@ -1,23 +1,3 @@
-/*
- * Copyright (C) 2015 Domoticz - Mark Heinis
- *
- *  Licensed to the Apache Software Foundation (ASF) under one
- *  or more contributor license agreements.  See the NOTICE file
- *  distributed with this work for additional information
- *  regarding copyright ownership.  The ASF licenses this file
- *  to you under the Apache License, Version 2.0 (the
- *  "License"); you may not use this file except in compliance
- *  with the License.  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied.  See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
- */
 
 package nl.hnogames.domoticz.adapters;
 
@@ -57,7 +37,6 @@ import java.util.List;
 
 import az.plainpie.PieView;
 import az.plainpie.animation.PieAngleAnimation;
-import github.nisrulz.recyclerviewhelper.RVHViewHolder;
 import nl.hnogames.domoticz.MainActivity;
 import nl.hnogames.domoticz.R;
 import nl.hnogames.domoticz.ads.NativeTemplateStyle;
@@ -95,6 +74,7 @@ public class TemperatureAdapter extends RecyclerView.Adapter<TemperatureAdapter.
                               ArrayList<TemperatureInfo> data,
                               TemperatureClickListener listener) {
         super();
+        setHasStableIds(true);
 
         this.context = context;
         this.mConfigInfo = configInfo.getActiveServer() != null ? configInfo.getActiveServer().getConfigInfo(context) : null;
@@ -308,34 +288,11 @@ public class TemperatureAdapter extends RecyclerView.Adapter<TemperatureAdapter.
                     }
                 });
 
-                holder.dayButton.setId(mTemperatureInfo.getIdx());
-                holder.dayButton.setOnClickListener(v -> {
+                holder.graphButton.setId(mTemperatureInfo.getIdx());
+                holder.graphButton.setOnClickListener(v -> {
                     for (TemperatureInfo t : filteredData) {
                         if (t.getIdx() == v.getId())
                             listener.onLogClick(t, DomoticzValues.Graph.Range.DAY);
-                    }
-                });
-                holder.monthButton.setId(mTemperatureInfo.getIdx());
-                holder.monthButton.setOnClickListener(v -> {
-                    for (TemperatureInfo t : filteredData) {
-                        if (t.getIdx() == v.getId())
-                            listener.onLogClick(t, DomoticzValues.Graph.Range.MONTH);
-                    }
-                });
-
-                holder.weekButton.setVisibility(View.GONE);
-                holder.weekButton.setId(mTemperatureInfo.getIdx());
-                holder.weekButton.setOnClickListener(v -> {
-                    for (TemperatureInfo t : filteredData) {
-                        if (t.getIdx() == v.getId())
-                            listener.onLogClick(t, DomoticzValues.Graph.Range.WEEK);
-                    }
-                });
-                holder.yearButton.setId(mTemperatureInfo.getIdx());
-                holder.yearButton.setOnClickListener(v -> {
-                    for (TemperatureInfo t : filteredData) {
-                        if (t.getIdx() == v.getId())
-                            listener.onLogClick(t, DomoticzValues.Graph.Range.YEAR);
                     }
                 });
 
@@ -455,24 +412,29 @@ public class TemperatureAdapter extends RecyclerView.Adapter<TemperatureAdapter.
 
     @Override
     public int getItemCount() {
-        return filteredData.size();
+        return filteredData != null ? filteredData.size() : 0;
+    }
+
+    @Override
+    public long getItemId(int position) {
+        if (filteredData != null && position < filteredData.size()) {
+            return filteredData.get(position).getIdx();
+        }
+        return RecyclerView.NO_ID;
     }
 
     private void handleLikeButtonClick(int idx, boolean checked) {
         listener.onLikeButtonClick(idx, checked);
     }
 
-    public static class DataObjectHolder extends RecyclerView.ViewHolder implements RVHViewHolder {
+    public static class DataObjectHolder extends RecyclerView.ViewHolder {
         TextView name;
         TextView data;
         TextView data2;
         ImageView iconRow;
         ImageView iconMode;
         Button setButton;
-        Chip dayButton;
-        Chip monthButton;
-        Chip weekButton;
-        Chip yearButton;
+        Chip graphButton;
         Boolean isProtected;
         LikeButton likeButton;
         LinearLayout extraPanel;
@@ -493,26 +455,13 @@ public class TemperatureAdapter extends RecyclerView.Adapter<TemperatureAdapter.
             iconMode = itemView.findViewById(R.id.mode_icon);
             pieView = itemView.findViewById(R.id.pieView);
 
-            dayButton = itemView.findViewById(R.id.day_button);
-            monthButton = itemView.findViewById(R.id.month_button);
-            yearButton = itemView.findViewById(R.id.year_button);
-            weekButton = itemView.findViewById(R.id.week_button);
+            graphButton = itemView.findViewById(R.id.graph_button);
             setButton = itemView.findViewById(R.id.set_button);
             likeButton = itemView.findViewById(R.id.fav_button);
 
             extraPanel = itemView.findViewById(R.id.extra_panel);
             if (extraPanel != null)
                 extraPanel.setVisibility(View.GONE);
-        }
-
-        @Override
-        public void onItemSelected(int actionstate) {
-            System.out.println("Item is selected");
-        }
-
-        @Override
-        public void onItemClear() {
-            System.out.println("Item is unselected");
         }
     }
 

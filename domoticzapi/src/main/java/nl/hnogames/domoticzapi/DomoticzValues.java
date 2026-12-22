@@ -1,23 +1,3 @@
-/*
- * Copyright (C) 2015 Domoticz - Mark Heinis
- *
- *  Licensed to the Apache Software Foundation (ASF) under one
- *  or more contributor license agreements.  See the NOTICE file
- *  distributed with this work for additional information
- *  regarding copyright ownership.  The ASF licenses this file
- *  to you under the Apache License, Version 2.0 (the
- *  "License"); you may not use this file except in compliance
- *  with the License.  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied.  See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
- */
 
 package nl.hnogames.domoticzapi;
 
@@ -38,6 +18,7 @@ public class DomoticzValues {
                 (mDeviceInfo.getSubType().contains("A-OK")) ||
                 (mDeviceInfo.getSubType().contains("Harrison")) ||
                 (mDeviceInfo.getSubType().contains("RFY")) ||
+                (mDeviceInfo.getSubType().contains("RTS")) ||
                 (mDeviceInfo.getSubType().contains("ASA")) ||
                 (mDeviceInfo.getSubType().contains("Hasta")) ||
                 (mDeviceInfo.getSubType().contains("Media Mount")) ||
@@ -178,6 +159,7 @@ public class DomoticzValues {
                 int BLINDVENETIAN = 15;
                 int BLINDVENETIANUS = 14;
                 int BLINDPERCENTAGESTOP = 21;
+                int BLINDSTOP = 22;
                 int SELECTOR = 18;
                 int DOORLOCK = 19;
                 int DOORLOCKINVERTED = 20;
@@ -205,7 +187,8 @@ public class DomoticzValues {
                 String BLINDVENETIAN = "Venetian Blinds EU";
                 String BLINDVENETIANUS = "Venetian Blinds US";
                 String BLINDPERCENTAGE = "Blinds Percentage";
-                String BLINDPERCENTAGESTOP = "Blinds + Stop";
+                String BLINDPERCENTAGESTOP = "Blinds % + Stop";
+                String BLINDSTOP = "Blinds + Stop";
                 String TEMPHUMIDITYBARO = "Temp + Humidity + Baro";
                 String WIND = "Wind";
                 String SELECTOR = "Selector";
@@ -303,6 +286,7 @@ public class DomoticzValues {
                 int NOTIFICATIONTYPES = 51;
                 int TEMPGRAPHS = 52;
                 int SCENETIMER = 53;
+                int ENERGY_DASHBOARD = 54;
             }
 
             @SuppressWarnings("SpellCheckingInspection")
@@ -541,6 +525,7 @@ public class DomoticzValues {
             String AUTH = "/json.htm?type=command&param=getauth";
             String LOGOFF = "/json.htm?type=command&param=dologout";
             String LOG = "/json.htm?type=command&param=addlogmessage&message=";
+            String ENERGY_DASHBOARD = "/json.htm?type=command&param=getenergydashboarddevices";
         }
 
         interface Event {

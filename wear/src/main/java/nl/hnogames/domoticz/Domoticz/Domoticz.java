@@ -1,23 +1,3 @@
-/*
- * Copyright (C) 2015 Domoticz - Mark Heinis
- *
- *  Licensed to the Apache Software Foundation (ASF) under one
- *  or more contributor license agreements.  See the NOTICE file
- *  distributed with this work for additional information
- *  regarding copyright ownership.  The ASF licenses this file
- *  to you under the Apache License, Version 2.0 (the
- *  "License"); you may not use this file except in compliance
- *  with the License.  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied.  See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
- */
 
 package nl.hnogames.domoticz.Domoticz;
 
@@ -203,6 +183,8 @@ public class Domoticz {
         switchesSupported.add(Device.Type.Value.BLINDINVERTED);
         switchesSupported.add(Device.Type.Value.BLINDPERCENTAGE);
         switchesSupported.add(Device.Type.Value.BLINDPERCENTAGEINVERTED);
+        switchesSupported.add(Device.Type.Value.BLINDPERCENTAGESTOP);
+        switchesSupported.add(Device.Type.Value.BLINDSTOP);
         switchesSupported.add(Device.Type.Value.BLINDS);
         switchesSupported.add(Device.Type.Value.BLINDVENETIAN);
         switchesSupported.add(Device.Type.Value.BLINDVENETIANUS);
@@ -227,6 +209,8 @@ public class Domoticz {
         switchesSupported.add(Device.Type.Name.BLINDINVERTED);
         switchesSupported.add(Device.Type.Name.BLINDPERCENTAGE);
         switchesSupported.add(Device.Type.Name.BLINDPERCENTAGEINVERTED);
+        switchesSupported.add(Device.Type.Name.BLINDPERCENTAGESTOP);
+        switchesSupported.add(Device.Type.Name.BLINDSTOP);
         switchesSupported.add(Device.Type.Name.BLINDS);
         switchesSupported.add(Device.Type.Name.BLINDVENETIAN);
         switchesSupported.add(Device.Type.Name.BLINDVENETIANUS);
@@ -313,6 +297,8 @@ public class Domoticz {
                 int BLINDVENETIANUS = 14;
                 int BLINDINVERTED = 6;
                 int BLINDPERCENTAGEINVERTED = 16;
+                int BLINDPERCENTAGESTOP = 21;
+                int BLINDSTOP = 22;
                 int SELECTOR = 18;
                 int DOORLOCK = 19;
             }
@@ -339,6 +325,8 @@ public class Domoticz {
                 String BLINDVENETIANUS = "Venetian Blinds US";
                 String BLINDINVERTED = "Blinds Inverted";
                 String BLINDPERCENTAGEINVERTED = "Blinds Percentage Inverted";
+                String BLINDPERCENTAGESTOP = "Blinds % + Stop";
+                String BLINDSTOP = "Blinds + Stop";
                 String TEMPHUMIDITYBARO = "Temp + Humidity + Baro";
                 String WIND = "Wind";
                 String SELECTOR = "Selector";

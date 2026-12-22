@@ -1,23 +1,3 @@
-/*
- * Copyright (C) 2015 Domoticz - Mark Heinis
- *
- *  Licensed to the Apache Software Foundation (ASF) under one
- *  or more contributor license agreements.  See the NOTICE file
- *  distributed with this work for additional information
- *  regarding copyright ownership.  The ASF licenses this file
- *  to you under the Apache License, Version 2.0 (the
- *  "License"); you may not use this file except in compliance
- *  with the License.  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied.  See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
- */
 
 package nl.hnogames.domoticzapi.Utils;
 
@@ -26,10 +6,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
+import android.os.Build;
 
 import java.util.List;
 import java.util.concurrent.Executors;
@@ -41,8 +24,6 @@ import nl.hnogames.domoticzapi.Interfaces.WifiSSIDListener;
 public class PhoneConnectionUtil {
     private WifiManager wifiManager;
     private Context mContext;
-    private NetworkInfo networkWifiInfo;
-    private NetworkInfo networkCellInfo;
     private WifiSSIDListener listener;
     private BroadcastReceiver receiver;
     private AtomicBoolean unregistered;
@@ -52,9 +33,6 @@ public class PhoneConnectionUtil {
             return;
         this.mContext = mContext;
         wifiManager = (WifiManager) mContext.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-        ConnectivityManager connManager = (ConnectivityManager) mContext.getSystemService(Context.CONNECTIVITY_SERVICE);
-        networkWifiInfo = connManager != null ? connManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI) : null;
-        networkCellInfo = connManager != null ? connManager.getNetworkInfo(ConnectivityManager.TYPE_MOBILE) : null;
         this.listener = listener;
     }
 
@@ -63,9 +41,6 @@ public class PhoneConnectionUtil {
             return;
         this.mContext = mContext;
         wifiManager = (WifiManager) mContext.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-        ConnectivityManager connManager = (ConnectivityManager) mContext.getSystemService(Context.CONNECTIVITY_SERVICE);
-        networkWifiInfo = connManager != null ? connManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI) : null;
-        networkCellInfo = connManager != null ? connManager.getNetworkInfo(ConnectivityManager.TYPE_MOBILE) : null;
     }
 
     public void stopReceiver() {
@@ -119,19 +94,51 @@ public class PhoneConnectionUtil {
 
     @SuppressWarnings("unused")
     public boolean isCellConnected() {
-        return networkCellInfo.isConnected();
+        ConnectivityManager connectivityManager = getConnectivityManager();
+        if (connectivityManager == null) {
+            return false;
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Network activeNetwork = connectivityManager.getActiveNetwork();
+            if (activeNetwork == null) {
+                return false;
+            }
+
+            NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(activeNetwork);
+            return capabilities != null && capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR);
+        }
+
+        NetworkInfo networkCellInfo = connectivityManager.getNetworkInfo(ConnectivityManager.TYPE_MOBILE);
+        return networkCellInfo != null && networkCellInfo.isConnected();
     }
 
     public boolean isWifiConnected() {
-        return networkWifiInfo.isConnected();
+        ConnectivityManager connectivityManager = getConnectivityManager();
+        if (connectivityManager == null) {
+            return false;
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Network activeNetwork = connectivityManager.getActiveNetwork();
+            if (activeNetwork == null) {
+                return false;
+            }
+
+            NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(activeNetwork);
+            return capabilities != null && capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+        }
+
+        NetworkInfo networkWifiInfo = connectivityManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
+        return networkWifiInfo != null && networkWifiInfo.isConnected();
     }
 
     public String getCurrentSsid() {
         String ssid = null;
 
-        if (networkWifiInfo.isConnected()) {
+        if (isWifiConnected()) {
             final WifiInfo connectionInfo = wifiManager.getConnectionInfo();
-            if (connectionInfo != null && !connectionInfo.getSSID().isEmpty()) {
+            if (connectionInfo != null && connectionInfo.getSSID() != null && !connectionInfo.getSSID().isEmpty()) {
                 ssid = connectionInfo.getSSID();
             }
         }
@@ -139,13 +146,32 @@ public class PhoneConnectionUtil {
     }
 
     public boolean isNetworkAvailable() {
-        try {
-            ConnectivityManager connectivityManager
-                    = (ConnectivityManager) mContext.getSystemService(Context.CONNECTIVITY_SERVICE);
-            NetworkInfo activeNetworkInfo = connectivityManager != null ? connectivityManager.getActiveNetworkInfo() : null;
-            return activeNetworkInfo != null && activeNetworkInfo.isConnected();
-        } catch (Exception ex) {
+        ConnectivityManager connectivityManager = getConnectivityManager();
+        if (connectivityManager == null) {
             return false;
         }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Network activeNetwork = connectivityManager.getActiveNetwork();
+            if (activeNetwork == null) {
+                return false;
+            }
+            NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(activeNetwork);
+            // Use transport-based check instead of NET_CAPABILITY_VALIDATED to avoid false
+            // negatives on Android 17+ where IPv6 validation failures can cause VALIDATED
+            // to not be set even though the network is fully functional for local (IPv4) access.
+            return capabilities != null
+                    && (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                    || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+                    || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+                    || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN));
+        }
+
+        NetworkInfo activeNetworkInfo = connectivityManager.getActiveNetworkInfo();
+        return activeNetworkInfo != null && activeNetworkInfo.isConnected();
+    }
+
+    private ConnectivityManager getConnectivityManager() {
+        return (ConnectivityManager) mContext.getSystemService(Context.CONNECTIVITY_SERVICE);
     }
 }

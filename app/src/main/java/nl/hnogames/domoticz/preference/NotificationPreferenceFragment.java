@@ -1,23 +1,3 @@
-/*
- * Copyright (C) 2015 Domoticz - Mark Heinis
- *
- *  Licensed to the Apache Software Foundation (ASF) under one
- *  or more contributor license agreements.  See the NOTICE file
- *  distributed with this work for additional information
- *  regarding copyright ownership.  The ASF licenses this file
- *  to you under the Apache License, Version 2.0 (the
- *  "License"); you may not use this file except in compliance
- *  with the License.  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied.  See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
- */
 
 package nl.hnogames.domoticz.preference;
 
@@ -40,7 +20,6 @@ import androidx.preference.PreferenceGroup;
 
 import com.fastaccess.permission.base.PermissionHelper;
 import com.google.android.material.snackbar.Snackbar;
-import com.google.firebase.iid.FirebaseInstanceId;
 
 import java.util.List;
 
@@ -48,6 +27,7 @@ import nl.hnogames.domoticz.NotificationHistoryActivity;
 import nl.hnogames.domoticz.R;
 import nl.hnogames.domoticz.helpers.StaticHelper;
 import nl.hnogames.domoticz.utils.DeviceUtils;
+import nl.hnogames.domoticz.utils.FirebaseConfigHelper;
 import nl.hnogames.domoticz.utils.NotificationUtil;
 import nl.hnogames.domoticz.utils.PermissionsUtil;
 import nl.hnogames.domoticz.utils.SharedPrefUtil;
@@ -114,8 +94,17 @@ public class NotificationPreferenceFragment extends PreferenceFragmentCompat {
         NotificationsMultiSelectListPreference notificationsMultiSelectListPreference = findPreference("suppressNotifications");
         NotificationsMultiSelectListPreference alarmMultiSelectListPreference = findPreference("alarmNotifications");
         final androidx.preference.Preference registrationId = findPreference("notification_registration_id");
+        androidx.preference.Preference firebaseSettings = findPreference("firebase_settings");
         PreferenceCategory notificationCategory = findPreference("notificationcategory");
         androidx.preference.Preference noticiationSettings = findPreference("noticiationSettings");
+
+        // Firebase Settings click handler
+        if (firebaseSettings != null) {
+            firebaseSettings.setOnPreferenceClickListener(preference -> {
+                startActivity(new Intent(mContext, nl.hnogames.domoticz.FirebaseSettingsActivity.class));
+                return true;
+            });
+        }
 
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             androidx.preference.PreferenceCategory notificationSound = findPreference("notificationSound");
@@ -186,42 +175,57 @@ public class NotificationPreferenceFragment extends PreferenceFragmentCompat {
 
     private void pushGCMRegistrationIds() {
         final String UUID = DeviceUtils.getUniqueID(mContext);
-        final String senderId = FirebaseInstanceId.getInstance().getToken();
-        StaticHelper.getDomoticz(mContext).CleanMobileDevice(UUID, new MobileDeviceReceiver() {
+        if (!mSharedPrefs.hasFirebaseConfig()) {
+            showSnack(mContext.getString(R.string.firebase_config_not_configured));
+            return;
+        }
+
+        if (!FirebaseConfigHelper.initializeFirebase(mContext, mSharedPrefs)) {
+            showSnack(mContext.getString(R.string.notification_settings_push_failed));
+            return;
+        }
+
+        FirebaseConfigHelper.getFirebaseToken(mContext, new FirebaseConfigHelper.TestCallback() {
+            @Override
+            public void onSuccess(String token) {
+                pushTokenToDomoticz(UUID, token);
+            }
+
+            @Override
+            public void onError(String error) {
+                if (isAdded()) {
+                    showSnack(mContext.getString(R.string.notification_settings_push_failed));
+                }
+            }
+        });
+    }
+
+    private void pushTokenToDomoticz(final String uuid, final String token) {
+        StaticHelper.getDomoticz(mContext).CleanMobileDevice(uuid, new MobileDeviceReceiver() {
             @Override
             public void onSuccess() {
-                //previous id cleaned
-                StaticHelper.getDomoticz(mContext).AddMobileDevice(UUID, senderId, new MobileDeviceReceiver() {
-                    @Override
-                    public void onSuccess() {
-                        if (isAdded())
-                            showSnack(mContext.getString(R.string.notification_settings_pushed));
-                    }
-
-                    @Override
-                    public void onError(Exception error) {
-                        if (isAdded())
-                            showSnack(mContext.getString(R.string.notification_settings_push_failed));
-                    }
-                });
+                addMobileDevice(uuid, token);
             }
 
             @Override
             public void onError(Exception error) {
-                //nothing to clean..
-                StaticHelper.getDomoticz(mContext).AddMobileDevice(UUID, senderId, new MobileDeviceReceiver() {
-                    @Override
-                    public void onSuccess() {
-                        if (isAdded())
-                            showSnack(mContext.getString(R.string.notification_settings_pushed));
-                    }
+                addMobileDevice(uuid, token);
+            }
+        });
+    }
 
-                    @Override
-                    public void onError(Exception error) {
-                        if (isAdded())
-                            showSnack(mContext.getString(R.string.notification_settings_push_failed));
-                    }
-                });
+    private void addMobileDevice(final String uuid, final String token) {
+        StaticHelper.getDomoticz(mContext).AddMobileDevice(uuid, token, new MobileDeviceReceiver() {
+            @Override
+            public void onSuccess() {
+                if (isAdded())
+                    showSnack(mContext.getString(R.string.notification_settings_pushed));
+            }
+
+            @Override
+            public void onError(Exception error) {
+                if (isAdded())
+                    showSnack(mContext.getString(R.string.notification_settings_push_failed));
             }
         });
     }

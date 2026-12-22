@@ -1,23 +1,3 @@
-/*
- * Copyright (C) 2015 Domoticz - Mark Heinis
- *
- *  Licensed to the Apache Software Foundation (ASF) under one
- *  or more contributor license agreements.  See the NOTICE file
- *  distributed with this work for additional information
- *  regarding copyright ownership.  The ASF licenses this file
- *  to you under the Apache License, Version 2.0 (the
- *  "License"); you may not use this file except in compliance
- *  with the License.  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied.  See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
- */
 
 package nl.hnogames.domoticz.adapters;
 
@@ -53,7 +33,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import github.nisrulz.recyclerviewhelper.RVHViewHolder;
 import nl.hnogames.domoticz.MainActivity;
 import nl.hnogames.domoticz.R;
 import nl.hnogames.domoticz.ads.NativeTemplateStyle;
@@ -85,6 +64,7 @@ public class UtilityAdapter extends RecyclerView.Adapter<UtilityAdapter.DataObje
                           ArrayList<UtilitiesInfo> data,
                           UtilityClickListener listener) {
         super();
+        setHasStableIds(true);
 
         this.context = context;
         mSharedPrefs = new SharedPrefUtil(context);
@@ -336,35 +316,11 @@ public class UtilityAdapter extends RecyclerView.Adapter<UtilityAdapter.DataObje
                 holder.data.append(" " + context.getString(R.string.total) + ": " + mUtilitiesInfo.getCounterDeliv());
         }
 
-        holder.dayButton.setId(mUtilitiesInfo.getIdx());
-        holder.dayButton.setOnClickListener(v -> {
+        holder.graphButton.setId(mUtilitiesInfo.getIdx());
+        holder.graphButton.setOnClickListener(v -> {
             for (UtilitiesInfo t : filteredData) {
                 if (t.getIdx() == v.getId())
                     listener.onLogClick(t, DomoticzValues.Graph.Range.DAY);
-            }
-        });
-        holder.monthButton.setId(mUtilitiesInfo.getIdx());
-        holder.monthButton.setOnClickListener(v -> {
-            for (UtilitiesInfo t : filteredData) {
-                if (t.getIdx() == v.getId())
-                    listener.onLogClick(t, DomoticzValues.Graph.Range.MONTH);
-            }
-        });
-
-        holder.weekButton.setVisibility(View.GONE);
-        holder.weekButton.setId(mUtilitiesInfo.getIdx());
-        holder.weekButton.setOnClickListener(v -> {
-            for (UtilitiesInfo t : filteredData) {
-                if (t.getIdx() == v.getId())
-                    listener.onLogClick(t, DomoticzValues.Graph.Range.WEEK);
-            }
-        });
-
-        holder.yearButton.setId(mUtilitiesInfo.getIdx());
-        holder.yearButton.setOnClickListener(v -> {
-            for (UtilitiesInfo t : filteredData) {
-                if (t.getIdx() == v.getId())
-                    listener.onLogClick(t, DomoticzValues.Graph.Range.YEAR);
             }
         });
 
@@ -398,45 +354,11 @@ public class UtilityAdapter extends RecyclerView.Adapter<UtilityAdapter.DataObje
         holder.on_button.setId(mUtilitiesInfo.getIdx());
         holder.on_button.setOnClickListener(v -> handleThermostatClick(v.getId()));
 
-        holder.dayButton.setId(mUtilitiesInfo.getIdx());
-        holder.dayButton.setOnClickListener(v -> {
+        holder.graphButton.setId(mUtilitiesInfo.getIdx());
+        holder.graphButton.setOnClickListener(v -> {
             for (UtilitiesInfo t : filteredData) {
                 if (t.getIdx() == v.getId())
                     listener.onLogClick(t, DomoticzValues.Graph.Range.DAY);
-            }
-        });
-        holder.monthButton.setId(mUtilitiesInfo.getIdx());
-        holder.monthButton.setOnClickListener(v -> {
-            for (UtilitiesInfo t : filteredData) {
-                if (t.getIdx() == v.getId())
-                    listener.onLogClick(t, DomoticzValues.Graph.Range.MONTH);
-            }
-        });
-
-        holder.weekButton.setVisibility(View.GONE);
-        holder.weekButton.setId(mUtilitiesInfo.getIdx());
-        holder.weekButton.setOnClickListener(v -> {
-            for (UtilitiesInfo t : filteredData) {
-                if (t.getIdx() == v.getId())
-                    listener.onLogClick(t, DomoticzValues.Graph.Range.WEEK);
-            }
-        });
-
-        if (mUtilitiesInfo.getSubType()
-                .replace("Electric", "counter")
-                .replace("kWh", "counter")
-                .replace("Gas", "counter")
-                .replace("Energy", "counter")
-                .replace("Voltcraft", "counter")
-                .replace("SetPoint", "temp")
-                .replace("YouLess counter", "counter").contains("counter"))
-            holder.weekButton.setVisibility(View.VISIBLE);
-
-        holder.yearButton.setId(mUtilitiesInfo.getIdx());
-        holder.yearButton.setOnClickListener(v -> {
-            for (UtilitiesInfo t : filteredData) {
-                if (t.getIdx() == v.getId())
-                    listener.onLogClick(t, DomoticzValues.Graph.Range.YEAR);
             }
         });
 
@@ -497,7 +419,15 @@ public class UtilityAdapter extends RecyclerView.Adapter<UtilityAdapter.DataObje
 
     @Override
     public int getItemCount() {
-        return filteredData.size();
+        return filteredData != null ? filteredData.size() : 0;
+    }
+
+    @Override
+    public long getItemId(int position) {
+        if (filteredData != null && position < filteredData.size()) {
+            return filteredData.get(position).getIdx();
+        }
+        return RecyclerView.NO_ID;
     }
 
     public void setButtons(DataObjectHolder holder, int button) {
@@ -509,17 +439,8 @@ public class UtilityAdapter extends RecyclerView.Adapter<UtilityAdapter.DataObje
         if (holder.buttonLog != null) {
             holder.buttonLog.setVisibility(View.GONE);
         }
-        if (holder.dayButton != null) {
-            holder.dayButton.setVisibility(View.GONE);
-        }
-        if (holder.monthButton != null) {
-            holder.monthButton.setVisibility(View.GONE);
-        }
-        if (holder.yearButton != null) {
-            holder.yearButton.setVisibility(View.GONE);
-        }
-        if (holder.weekButton != null) {
-            holder.weekButton.setVisibility(View.GONE);
+        if (holder.graphButton != null) {
+            holder.graphButton.setVisibility(View.GONE);
         }
         if (holder.on_button != null) {
             holder.on_button.setVisibility(View.GONE);
@@ -537,10 +458,7 @@ public class UtilityAdapter extends RecyclerView.Adapter<UtilityAdapter.DataObje
             case Buttons.DEFAULT:
                 if (holder.contentWrapper != null)
                     holder.contentWrapper.setVisibility(View.VISIBLE);
-                holder.dayButton.setVisibility(View.VISIBLE);
-                holder.monthButton.setVisibility(View.VISIBLE);
-                holder.weekButton.setVisibility(View.VISIBLE);
-                holder.yearButton.setVisibility(View.VISIBLE);
+                holder.graphButton.setVisibility(View.VISIBLE);
                 if (holder.adview != null)
                     holder.adview.setVisibility(View.GONE);
                 break;
@@ -555,20 +473,14 @@ public class UtilityAdapter extends RecyclerView.Adapter<UtilityAdapter.DataObje
                 if (holder.contentWrapper != null)
                     holder.contentWrapper.setVisibility(View.VISIBLE);
                 holder.on_button.setVisibility(View.VISIBLE);
-                holder.dayButton.setVisibility(View.VISIBLE);
-                holder.monthButton.setVisibility(View.VISIBLE);
-                holder.weekButton.setVisibility(View.VISIBLE);
-                holder.yearButton.setVisibility(View.VISIBLE);
+                holder.graphButton.setVisibility(View.VISIBLE);
                 if (holder.adview != null)
                     holder.adview.setVisibility(View.GONE);
                 break;
             case Buttons.THERMOSTAT_MODE:
                 if (holder.contentWrapper != null)
                     holder.contentWrapper.setVisibility(View.VISIBLE);
-                holder.dayButton.setVisibility(View.VISIBLE);
-                holder.monthButton.setVisibility(View.VISIBLE);
-                holder.weekButton.setVisibility(View.VISIBLE);
-                holder.yearButton.setVisibility(View.VISIBLE);
+                holder.graphButton.setVisibility(View.VISIBLE);
                 holder.spSelector.setVisibility(View.VISIBLE);
                 if (holder.adview != null)
                     holder.adview.setVisibility(View.GONE);
@@ -630,15 +542,12 @@ public class UtilityAdapter extends RecyclerView.Adapter<UtilityAdapter.DataObje
         int THERMOSTAT_MODE = 4;
     }
 
-    public static class DataObjectHolder extends RecyclerView.ViewHolder implements RVHViewHolder {
+    public static class DataObjectHolder extends RecyclerView.ViewHolder {
         TextView name;
         TextView data;
         TextView hardware;
         ImageView iconRow;
-        Chip dayButton;
-        Chip monthButton;
-        Chip yearButton;
-        Chip weekButton;
+        Chip graphButton;
         Chip buttonLog;
         Button on_button;
         ImageView infoIcon;
@@ -653,10 +562,7 @@ public class UtilityAdapter extends RecyclerView.Adapter<UtilityAdapter.DataObje
 
             contentWrapper = itemView.findViewById(R.id.contentWrapper);
             adview = itemView.findViewById(R.id.adview);
-            dayButton = itemView.findViewById(R.id.day_button);
-            monthButton = itemView.findViewById(R.id.month_button);
-            yearButton = itemView.findViewById(R.id.year_button);
-            weekButton = itemView.findViewById(R.id.week_button);
+            graphButton = itemView.findViewById(R.id.graph_button);
             likeButton = itemView.findViewById(R.id.fav_button);
 
             infoIcon = itemView.findViewById(R.id.widget_info_icon);
@@ -671,16 +577,6 @@ public class UtilityAdapter extends RecyclerView.Adapter<UtilityAdapter.DataObje
             extraPanel = itemView.findViewById(R.id.extra_panel);
             if (extraPanel != null)
                 extraPanel.setVisibility(View.GONE);
-        }
-
-        @Override
-        public void onItemSelected(int actionstate) {
-            System.out.println("Item is selected");
-        }
-
-        @Override
-        public void onItemClear() {
-            System.out.println("Item is unselected");
         }
     }
 
