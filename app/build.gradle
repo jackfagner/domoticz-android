@@ -52,8 +52,9 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        // leku 13.1.0 ships Java 21 bytecode (class file 65.0), so the app must compile with Java 21
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
         incremental = false
     }
 
@@ -208,7 +209,8 @@ dependencies {
     }
 
     implementation 'com.google.guava:guava:33.6.0-android'
-    implementation 'com.github.alxrm:animated-clock-icon:1.0.2'
+    // 1.0.2 tag never published artifacts on JitPack; 2d73805 is the same source as a working commit build
+    implementation 'com.github.alxrm:animated-clock-icon:2d73805'
     implementation 'androidx.multidex:multidex:2.0.1'
     implementation 'com.google.code.gson:gson:2.14.0'
     implementation 'com.android.volley:volley:1.2.1'

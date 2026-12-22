@@ -2,7 +2,6 @@ apply plugin: 'com.android.application'
 
 android {
     compileSdk 37
-    publishNonDefault true
 
     defaultConfig {
         minSdkVersion 23
