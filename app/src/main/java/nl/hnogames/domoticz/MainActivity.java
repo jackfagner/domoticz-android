@@ -1055,6 +1055,19 @@ public class MainActivity extends AppCompatPermissionsActivity {
                 })
                 .build();
         drawer.addStickyFooterItem(createSecondaryDrawerItem(this.getString(R.string.action_settings), "gmd_settings", "Settings"));
+
+        // Keep the sticky footer (Settings) above the 3-button navigation bar.
+        // The app is edge-to-edge (enforced on SDK 36+), so the drawer extends
+        // under the system bars; pad the drawer panel by the bottom system bar
+        // inset so the pinned item is not covered in portrait.
+        if (drawer.getDrawerLayout() != null && drawer.getDrawerLayout().getChildCount() > 1) {
+            final View drawerPanel = drawer.getDrawerLayout().getChildAt(1);
+            ViewCompat.setOnApplyWindowInsetsListener(drawerPanel, (v, insets) -> {
+                int bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), bottom);
+                return insets;
+            });
+        }
     }
 
     public void OpenSettings() {
