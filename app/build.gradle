@@ -103,7 +103,7 @@ android {
             dimension "tier"
         }
         paid {
-            applicationId 'nl.hnogames.domoticz.premium'
+            applicationId 'nu.jack.opendomoticz' //'nl.hnogames.domoticz.premium'
 
             resValue "string", "APK_VALIDATE_DEBUG", "$System.env.APK_VALIDATE_DEBUG"
             resValue "string", "APK_VALIDATE_PROD", "$System.env.APK_VALIDATE_PROD"
@@ -115,7 +115,7 @@ android {
             resValue "string", "revenuecat_apikey", "$System.env.REVENUECATKEY"
 
             resValue "string", "analiticsapikey", "$System.env.GOOGLE_ANALITICS_ID"
-            resValue "string", "app_name_domoticz", 'OpenDomoticz Premium'
+            resValue "string", "app_name_domoticz", 'OpenDomoticz'
             buildConfigField "boolean", "NEW_VERSION", "false"
             buildConfigField "boolean", "PAID_OOTT", "false"
             dimension "tier"

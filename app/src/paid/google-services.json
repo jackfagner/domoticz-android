@@ -82,7 +82,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:705545900899:android:a4327c5a10906b46",
         "android_client_info": {
-          "package_name": "nl.hnogames.domoticz.premium"
+          "package_name": "nu.jack.opendomoticz"
         }
       },
       "oauth_client": [
