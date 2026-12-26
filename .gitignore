@@ -50,3 +50,7 @@ libs/MemorizingTrustManager/build/
 # Android Studio build files
 ajcore.*
 *.hprof
+
+# Build outputs that land outside the build/ dir (e.g. app/paid/release/)
+app/*/release/
+app/*/debug/
