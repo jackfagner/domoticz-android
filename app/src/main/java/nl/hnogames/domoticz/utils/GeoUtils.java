@@ -59,8 +59,14 @@ public class GeoUtils {
                         return;
                     Log.i("GeoUtils", "Starting Geofences");
                     if (mGeofencingClient != null) {
-                        RemoveGeofences();//clear existing ones
-                        mGeofencingClient.addGeofences(getGeofencingRequest(mGeofenceList), getGeofencePendingIntent());
+                        try {
+                            RemoveGeofences();//clear existing ones
+                            mGeofencingClient.addGeofences(getGeofencingRequest(mGeofenceList), getGeofencePendingIntent());
+                        } catch (Exception e) {
+                            // Geofencing requires Google Play Services; degrade gracefully
+                            // (e.g. GrapheneOS without GMS) instead of crashing the app
+                            Log.e("GeoUtils", "Failed to register geofences: " + e.getMessage());
+                        }
                     }
                 }
             }
