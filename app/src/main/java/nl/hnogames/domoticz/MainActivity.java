@@ -22,8 +22,8 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
-import android.content.pm.PackageManager;
 import androidx.biometric.BiometricPrompt;
+import android.content.pm.PackageManager;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -69,7 +69,6 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.Executors;
 
-import hotchemi.android.rate.AppRate;
 import nl.hnogames.domoticz.app.AppCompatPermissionsActivity;
 import nl.hnogames.domoticz.app.AppController;
 import nl.hnogames.domoticz.app.DomoticzCardFragment;
@@ -462,7 +461,6 @@ public class MainActivity extends AppCompatPermissionsActivity {
     public void initScreen() {
         if (mSharedPrefs.isWelcomeWizardSuccess()) {
             ShowLoading();
-            appRate();
             initTalkBack();
             applyLanguage();
 
@@ -942,20 +940,6 @@ public class MainActivity extends AppCompatPermissionsActivity {
             }
         });
     }
-
-    private void appRate() {
-        if (!BuildConfig.DEBUG) {
-            AppRate.with(this)
-                    .setInstallDays(0) // default 10, 0 means install day.
-                    .setLaunchTimes(3) // default 10
-                    .setRemindInterval(2) // default 1
-                    .monitor();
-
-            // Show a dialog if meets conditions
-            AppRate.showRateDialogIfMeetsConditions(this);
-        }
-    }
-
 
     public void drawNavigationMenu(final ConfigInfo mConfig) {
         ConfigInfo config = mConfig;
