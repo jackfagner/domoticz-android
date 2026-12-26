@@ -22,7 +22,9 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
+import android.content.pm.PackageManager;
 import androidx.biometric.BiometricPrompt;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.MenuItemCompat;
@@ -159,6 +161,16 @@ public class MainActivity extends AppCompatPermissionsActivity {
         InitBiometric();
         mSharedPrefs = new SharedPrefUtil(this);
         permissionHelper = PermissionHelper.getInstance(this);
+
+        // Android 16+ blocks LAN traffic for apps targeting SDK 37 unless the
+        // ACCESS_LOCAL_NETWORK runtime permission is granted; without it all
+        // connections to the Domoticz server on the local network time out.
+        if (Build.VERSION.SDK_INT >= 36
+                && ContextCompat.checkSelfPermission(this, "android.permission.ACCESS_LOCAL_NETWORK")
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{"android.permission.ACCESS_LOCAL_NETWORK"}, 4711);
+        }
 
         setContentView(R.layout.activity_newmain_paid);
 
