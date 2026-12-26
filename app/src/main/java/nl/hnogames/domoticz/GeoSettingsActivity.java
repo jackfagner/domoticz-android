@@ -16,12 +16,13 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 
-import com.adevinta.leku.LocationPickerActivity;
+// osmdroid picker (OsmdroidPickerActivity) replaces leku's LocationPickerActivity;
+// it lives in the same package, so no import is needed
 import com.afollestad.materialdialogs.MaterialDialog;
 import com.fastaccess.permission.base.PermissionHelper;
 import com.fastaccess.permission.base.callback.OnPermissionCallback;
 import com.ftinc.scoop.Scoop;
-import com.google.android.gms.maps.model.LatLng;
+import org.osmdroid.util.GeoPoint;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.nhaarman.listviewanimations.appearance.simple.SwingBottomInAnimationAdapter;
@@ -346,7 +347,7 @@ public class GeoSettingsActivity extends AppCompatAssistActivity implements OnPe
     }
 
     private void showAddLocationDialog() {
-        Intent i = new Intent(this, LocationPickerActivity.class);
+        Intent i = new Intent(this, OsmdroidPickerActivity.class);
         startActivityForResult(i, 1);
     }
 
@@ -355,7 +356,7 @@ public class GeoSettingsActivity extends AppCompatAssistActivity implements OnPe
         final int editedID = editedLocationID; //Store the edited value locally, and delete the global value
         editedLocationID = -1;
         if (resultCode == RESULT_OK) {
-            final LatLng latLng = new LatLng(data.getDoubleExtra(LATITUDE, 0), data.getDoubleExtra(LONGITUDE, 0));
+            final GeoPoint latLng = new GeoPoint(data.getDoubleExtra(LATITUDE, 0), data.getDoubleExtra(LONGITUDE, 0));
             String prefillEditedName = null;
 
             if (editedID != -1) {
@@ -387,7 +388,7 @@ public class GeoSettingsActivity extends AppCompatAssistActivity implements OnPe
         super.onActivityResult(requestCode, resultCode, data);
     }
 
-    private void showRadiusEditor(final int editedLocationID, String name, LatLng latlng) {
+    private void showRadiusEditor(final int editedLocationID, String name, GeoPoint latlng) {
         LocationInfo location = null;
         if (editedLocationID != -1) { // We are currently editing something
             for (LocationInfo loc : locations)
@@ -435,9 +436,9 @@ public class GeoSettingsActivity extends AppCompatAssistActivity implements OnPe
     }
 
     private void showEditLocationDialog(LocationInfo location) {
-        Intent intent = new Intent(getApplicationContext(), LocationPickerActivity.class);
-        intent.putExtra(LATITUDE, location.getLocation().latitude);
-        intent.putExtra(LONGITUDE, location.getLocation().longitude);
+        Intent intent = new Intent(getApplicationContext(), OsmdroidPickerActivity.class);
+        intent.putExtra(LATITUDE, location.getLocation().getLatitude());
+        intent.putExtra(LONGITUDE, location.getLocation().getLongitude());
         editedLocationID = location.getID();
         startActivityForResult(intent, 2);
     }

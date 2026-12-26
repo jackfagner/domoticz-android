@@ -44,10 +44,6 @@
         android:name="android.hardware.wifi"
         android:required="false" />
 
-    <permission
-        android:name="nl.hnogames.domoticz.premium.permission.MAPS_RECEIVE"
-        android:protectionLevel="signature" />
-
     <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
@@ -429,10 +425,6 @@
             android:screenOrientation="unspecified" />
 
         <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="@string/google_maps_key" />
-
-        <meta-data
             android:name="com.google.android.gms.version"
             android:value="@integer/google_play_services_version" />
 
@@ -459,18 +451,11 @@
             android:exported="true" android:name="nl.hnogames.domoticz.NotificationHistoryActivity" />
 
         <activity
-            android:exported="true"
-            android:name="com.adevinta.leku.LocationPickerActivity"
+            android:exported="false"
+            android:name="nl.hnogames.domoticz.OsmdroidPickerActivity"
             android:label="@string/title_add_location"
             android:parentActivityName="nl.hnogames.domoticz.GeoSettingsActivity"
             android:windowSoftInputMode="adjustPan">
-            <intent-filter>
-                <action android:name="android.intent.action.SEARCH" />
-            </intent-filter>
-
-            <meta-data
-                android:name="android.app.searchable"
-                android:resource="@xml/searchable" />
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value="nl.hnogames.domoticz.GeoSettingsActivity" />

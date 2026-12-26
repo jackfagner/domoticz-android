@@ -4,13 +4,31 @@ package nl.hnogames.domoticz.containers;
 import android.location.Address;
 
 import com.google.android.gms.location.Geofence;
-import com.google.android.gms.maps.model.LatLng;
+import org.osmdroid.util.GeoPoint;
 
 import nl.hnogames.domoticz.utils.UsefulBits;
 
 public class LocationInfo {
+    /**
+     * Plain lat/lng holder with public fields so Gson serializes it as
+     * {"latitude":..,"longitude":..} - identical to the old gms LatLng format,
+     * keeping previously saved geofence locations readable.
+     */
+    public static class SimpleLatLng {
+        public double latitude;
+        public double longitude;
+
+        public SimpleLatLng() {
+        }
+
+        public SimpleLatLng(double latitude, double longitude) {
+            this.latitude = latitude;
+            this.longitude = longitude;
+        }
+    }
+
     private String name;
-    private LatLng latLng;
+    private SimpleLatLng latLng;
     private int id = 0;
     private int switchIdx = 0;
     private String switchPassword = "";
@@ -22,9 +40,9 @@ public class LocationInfo {
 
     private boolean isSceneOrGroup = false;
 
-    public LocationInfo(int id, String name, LatLng latLng, int radius) {
+    public LocationInfo(int id, String name, GeoPoint latLng, int radius) {
         this.name = name;
-        this.latLng = latLng;
+        this.latLng = new SimpleLatLng(latLng.getLatitude(), latLng.getLongitude());
         this.id = id;
         this.radius = radius;
     }
@@ -76,12 +94,12 @@ public class LocationInfo {
         radius = e;
     }
 
-    public LatLng getLocation() {
-        return latLng;
+    public GeoPoint getLocation() {
+        return new GeoPoint(latLng.latitude, latLng.longitude);
     }
 
-    public void setLocation(LatLng latLng) {
-        this.latLng = latLng;
+    public void setLocation(GeoPoint latLng) {
+        this.latLng = new SimpleLatLng(latLng.getLatitude(), latLng.getLongitude());
     }
 
     public Address getAddress() {

@@ -96,7 +96,6 @@ android {
             resValue "string", "ADMOB_ADS_KEY", "$System.env.ADMOBADSKEY"
 
             resValue "string", "analiticsapikey", "$System.env.GOOGLE_ANALITICS_ID"
-            resValue "string", "google_maps_key", "$System.env.GOOGLEAPIKEY"
             resValue "string", "revenuecat_apikey", "$System.env.REVENUECATKEY"
             resValue "string", "app_name_domoticz", 'OpenDomoticz'
             buildConfigField "boolean", "NEW_VERSION", "true"
@@ -116,7 +115,6 @@ android {
             resValue "string", "revenuecat_apikey", "$System.env.REVENUECATKEY"
 
             resValue "string", "analiticsapikey", "$System.env.GOOGLE_ANALITICS_ID"
-            resValue "string", "google_maps_key", "$System.env.GOOGLEAPIKEY"
             resValue "string", "app_name_domoticz", 'OpenDomoticz Premium'
             buildConfigField "boolean", "NEW_VERSION", "false"
             buildConfigField "boolean", "PAID_OOTT", "false"
@@ -135,7 +133,6 @@ android {
             resValue "string", "revenuecat_apikey", "$System.env.REVENUECATKEY"
 
             resValue "string", "analiticsapikey", "$System.env.GOOGLE_ANALITICS_ID"
-            resValue "string", "google_maps_key", "$System.env.GOOGLEAPIKEY"
 
             resValue "string", "app_name_domoticz", 'OOTT'
             buildConfigField "boolean", "NEW_VERSION", "false"
@@ -196,7 +193,6 @@ dependencies {
 
     //implementation "com.google.android.gms:play-services-analytics:18.1.1" // replaced by :libs:FakeGmsAnalytics
     implementation "com.google.android.gms:play-services-wearable:20.0.1"
-    implementation "com.google.android.gms:play-services-maps:20.0.0"
     implementation "com.google.android.gms:play-services-gcm:17.0.0"
     implementation "com.google.android.gms:play-services-location:21.3.0"
     implementation "com.google.android.gms:play-services-places:17.1.0"
@@ -235,6 +231,8 @@ dependencies {
         exclude group: 'com.google.android.gms'
         exclude group: 'androidx.appcompat'
     }
+    // OpenStreetMap-based location picker, works without Google Play Services
+    implementation 'org.osmdroid:osmdroid-android:6.1.20'
     implementation 'com.github.k0shk0sh:PermissionHelper:1.1.1'
     implementation 'com.github.zagum:SpeechRecognitionView:1.2.2'
     implementation "com.github.skydoves:colorpickerview:2.4.0"
