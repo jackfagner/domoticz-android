@@ -1,15 +1,25 @@
 package com.google.android.gms.ads.nativead;
 
 import android.content.Context;
-import android.view.View;
+import android.util.AttributeSet;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.RatingBar;
 import android.widget.TextView;
 
-public class NativeAdView extends View {
+/**
+ * Stub of the AdMob NativeAdView. The real class extends FrameLayout and
+ * the gnt_*_template_view layouts nest content inside it, so this must be
+ * a ViewGroup (FrameLayout) with the XML-inflation constructor.
+ */
+public class NativeAdView extends FrameLayout {
 
     public NativeAdView(Context context) {
         super(context);
+    }
+
+    public NativeAdView(Context context, AttributeSet attrs) {
+        super(context, attrs);
     }
 
     public void setCallToActionView(Button callToActionView) {
