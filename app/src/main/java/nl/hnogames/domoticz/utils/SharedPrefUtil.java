@@ -13,7 +13,13 @@ import android.widget.Toast;
 
 import com.google.android.gms.location.Geofence;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonSyntaxException;
+import com.google.gson.TypeAdapter;
 import com.google.gson.reflect.TypeToken;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import com.google.gson.stream.JsonWriter;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -21,13 +27,17 @@ import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.OutputStream;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -137,12 +147,68 @@ public class SharedPrefUtil {
     private final SharedPreferences.Editor editor;
     private final Gson gson;
 
+    /**
+     * Locale-independent date format used for all persisted dates. The plain
+     * new Gson() default wrote locale-specific strings (e.g. "Jun 23, 2021 09:17:03")
+     * that its built-in reader could not parse back, crashing on read.
+     */
+    private static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss.SSSZ";
+
+    /**
+     * Legacy date patterns seen in previously saved notification logs,
+     * still accepted on read so history is salvaged instead of dropped.
+     */
+    private static final String[] LEGACY_DATE_PATTERNS = {
+            "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
+            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd'T'HH:mm:ssZ",
+            "MMM d, yyyy HH:mm:ss",
+            "MMM d, yyyy h:mm:ss a",
+            "MMM d, yyyy h:mm:ss",
+    };
+
     @SuppressLint("CommitPrefEdits")
     public SharedPrefUtil(Context mContext) {
         this.mContext = mContext;
         prefs = PreferenceManager.getDefaultSharedPreferences(mContext);
         editor = prefs.edit();
-        gson = new Gson();
+        gson = new GsonBuilder()
+                .registerTypeAdapter(Date.class, new LenientDateAdapter())
+                .create();
+    }
+
+    /**
+     * Writes dates in the fixed {@link #DATE_FORMAT} and reads them leniently:
+     * tries the canonical format plus known legacy patterns, returning null
+     * instead of throwing when nothing matches.
+     */
+    private static class LenientDateAdapter extends TypeAdapter<Date> {
+        @Override
+        public void write(JsonWriter out, Date value) throws IOException {
+            if (value == null) {
+                out.nullValue();
+            } else {
+                out.value(new SimpleDateFormat(DATE_FORMAT, Locale.US).format(value));
+            }
+        }
+
+        @Override
+        public Date read(JsonReader in) throws IOException {
+            if (in.peek() == JsonToken.NULL) {
+                in.nextNull();
+                return null;
+            }
+            String value = in.nextString();
+            for (String pattern : LEGACY_DATE_PATTERNS) {
+                try {
+                    return new SimpleDateFormat(pattern, Locale.US).parse(value);
+                } catch (ParseException ignored) {
+                    // try next pattern
+                }
+            }
+            Log.w("SharedPrefUtil", "Dropping unparseable date: " + value);
+            return null;
+        }
     }
 
     public boolean addPlansToDashboard() {
@@ -604,10 +670,25 @@ public class SharedPrefUtil {
             return null;
         String json = prefs.getString(PREF_RECEIVED_NOTIFICATIONS_LOG, null);
         if (!UsefulBits.isEmpty(json)) {
-            List<NotificationInfo> notifications = gson.fromJson(json, new TypeToken<List<NotificationInfo>>() {
-            }.getType());
-            if (notifications != null)
+            List<NotificationInfo> notifications;
+            try {
+                notifications = gson.fromJson(json, new TypeToken<List<NotificationInfo>>() {
+                }.getType());
+            } catch (JsonSyntaxException | IllegalStateException ex) {
+                // Corrupt or legacy log: clear it instead of crashing the screen
+                Log.e(TAG, "Failed to read notification history, clearing: " + ex.getMessage());
+                editor.remove(PREF_RECEIVED_NOTIFICATIONS_LOG).apply();
+                return null;
+            }
+            if (notifications != null) {
+                // Drop entries without a usable date; sorting would NPE on them
+                List<NotificationInfo> valid = new ArrayList<>();
+                for (NotificationInfo n : notifications)
+                    if (n != null && n.getDate() != null)
+                        valid.add(n);
+                notifications = valid;
                 Collections.sort(notifications);
+            }
             return notifications;
         } else
             return null;
