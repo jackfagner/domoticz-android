@@ -6,7 +6,7 @@
         android:shortcutShortLabel="@string/title_dashboard">
         <intent
             android:action="open_dashboard"
-            android:targetPackage="nl.hnogames.domoticz"
+            android:targetPackage="nu.jack.opendomoticz"
             android:targetClass="nl.hnogames.domoticz.MainActivity" />
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
@@ -18,7 +18,7 @@
         android:shortcutShortLabel="@string/title_switches">
         <intent
             android:action="open_switches"
-            android:targetPackage="nl.hnogames.domoticz"
+            android:targetPackage="nu.jack.opendomoticz"
             android:targetClass="nl.hnogames.domoticz.MainActivity" />
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
@@ -30,7 +30,7 @@
         android:shortcutShortLabel="@string/title_utilities">
         <intent
             android:action="open_utilities"
-            android:targetPackage="nl.hnogames.domoticz"
+            android:targetPackage="nu.jack.opendomoticz"
             android:targetClass="nl.hnogames.domoticz.MainActivity" />
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
@@ -42,7 +42,7 @@
         android:shortcutShortLabel="@string/title_temperature">
         <intent
             android:action="open_temperature"
-            android:targetPackage="nl.hnogames.domoticz"
+            android:targetPackage="nu.jack.opendomoticz"
             android:targetClass="nl.hnogames.domoticz.MainActivity" />
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
