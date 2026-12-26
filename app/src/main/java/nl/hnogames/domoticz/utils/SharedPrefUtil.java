@@ -170,7 +170,7 @@ public class SharedPrefUtil {
         editor.commit();
     }
 
-    public boolean showOldVersionDialog() {
+    /*public boolean showOldVersionDialog() {
         if (BuildConfig.NEW_VERSION)
             return false;
 
@@ -180,7 +180,7 @@ public class SharedPrefUtil {
     public void OldVersionDialogShown() {
         editor.putBoolean(PREF_OLD_VERIONS_DIALOG_SHOWN, false).apply();
         editor.commit();
-    }
+    }*/
 
     public boolean isMultiServerEnabled() {
         return prefs.getBoolean(PREF_MULTI_SERVER, false);

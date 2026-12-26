@@ -476,7 +476,8 @@ public class UsefulBits {
         });
     }
 
-    public static boolean checkPlayServicesAvailable(final Activity activity) {
+    // Disabled
+    /*public static boolean checkPlayServicesAvailable(final Activity activity) {
         GoogleApiAvailability availability = GoogleApiAvailability.getInstance();
         int resultCode = availability.isGooglePlayServicesAvailable(activity);
 
@@ -496,7 +497,7 @@ public class UsefulBits {
             Log.d(TAG, "Google Play services is available.");
         }
         return true;
-    }
+    }*/
 
 
     public static void showSimpleToast(Context context, String message, int length) {
@@ -593,7 +594,7 @@ public class UsefulBits {
         );
     }
 
-    public static void ShowOldVersionDialog(Context context) {
+    /*public static void ShowOldVersionDialog(Context context) {
         new MaterialDialog.Builder(context)
                 .title(R.string.old_version)
                 .content(R.string.old_version_description)
@@ -602,7 +603,7 @@ public class UsefulBits {
                 .onPositive((dialog, which) -> context.startActivity(
                         new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=nl.hnogames.domoticz"))))
                 .show();
-    }
+    }*/
 
     public static void RestoreSubscriptions(Context context, SubscriptionsListener listener) {
         AppController.HandleRestoreSubscriptions(listener);

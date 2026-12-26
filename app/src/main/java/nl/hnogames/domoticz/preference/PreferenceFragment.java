@@ -794,17 +794,17 @@ public class PreferenceFragment extends PreferenceFragmentCompat implements Subs
                 });
         }
 
-        if (BuildConfig.NEW_VERSION || BuildConfig.PAID_OOTT) {
+        //if (BuildConfig.NEW_VERSION || BuildConfig.PAID_OOTT) {
             if (preferenceScreen != null && old_version_category != null) {
                 preferenceScreen.removePreference(old_version_category);
             }
-        } else {
+        /*} else {
             if (oldVersionPreference != null)
                 oldVersionPreference.setOnPreferenceClickListener(preference -> {
                     UsefulBits.ShowOldVersionDialog(mContext);
                     return true;
                 });
-        }
+        }*/
 
         if (TermsPreferences != null)
             TermsPreferences.setOnPreferenceClickListener(preference -> {

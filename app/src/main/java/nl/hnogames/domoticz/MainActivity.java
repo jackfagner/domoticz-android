@@ -182,8 +182,9 @@ public class MainActivity extends AppCompatPermissionsActivity {
         toolbarLayout.setExpandedTitleColor(color);
 
         frameLayout = findViewById(R.id.main);
-        if (!UsefulBits.checkPlayServicesAvailable(this))
-            this.finish();
+        // Disable Play Services check
+        /*if (!UsefulBits.checkPlayServicesAvailable(this))
+            this.finish();*/
 
         if (mSharedPrefs.isFirstStart()) {
             mSharedPrefs.setNavigationDefaults();
@@ -195,10 +196,10 @@ public class MainActivity extends AppCompatPermissionsActivity {
             resetWorkerThreads();
             initScreen();
 
-            if (mSharedPrefs.showOldVersionDialog()) {
+            /*if (mSharedPrefs.showOldVersionDialog()) {
                 UsefulBits.ShowOldVersionDialog(this);
                 mSharedPrefs.OldVersionDialogShown();
-            }
+            }*/
         }
 
         handleShortcutAction(getIntent());
